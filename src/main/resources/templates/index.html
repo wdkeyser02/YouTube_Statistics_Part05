@@ -6,55 +6,7 @@
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@latest/dist/htmx.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/htmx-json@latest/dist/htmx-json.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        var isTrue = false;
-    </script>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f6f9; color: black; margin: 30px; text-align: center;}
-        label { display:inline-block; width: 150px; text-align:right;}
-        input { width: 250px; }
-        button { width: 150px; }
-        form {margin: 10px;}
-        #toggle_mode_button {
-            position: absolute;
-            right: 100px;
-            height: 30px;
-        }
-        p{
-            line-height: 1.0;
-            margin: 3px;
-        }
-        div {
-            display:inline-block;
-            width: 700px;
-            border: 5px solid black;
-            border-radius: 10px;
-            padding: 10px;
-            font-size: 12px;
-        }
-        .chart {
-            border: 5px solid black;
-            border-radius: 10px;
-            display:inline-block;
-            width: 1500px;
-            height: 800px;
-        }
-        .chart_small {
-            display:inline-block;
-            width: 600px;
-            height: 300px;
-        }
-        .dark-mode_border {
-            border: 5px solid white;
-        }
-        .dark-mode {
-            background-color: black;
-            color: white;
-        }
-        .center {
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" type="text/css" href="/css/custom.css">
 </head>
 <body hx-ext="json-swap">
 <input type="hidden" id="hidden_input" value="total">
@@ -69,16 +21,16 @@
       hx-target="#video-info"
       hx-swap="json">
     <label for="video_Id">Video info: </label>
-    <input  id="video_Id"
-            type="text"
-            name="video_Id"
-            placeholder="Video ID..."
-            required
-            minlength="8"/>
+    <input id="video_Id"
+           type="text"
+           name="video_Id"
+           placeholder="Video ID..."
+           required
+           minlength="8"/>
     <button id="get_video_info_button" type="submit">Get Video info</button>
 </form>
 
-<div style="text-align: center">
+<div class="center">
     <h3>Video ID Examples:</h3>
     <h4>Select one!</h4>
     <form id="video_id_select">
@@ -98,7 +50,7 @@
     </form>
 </div>
 <h3>Video Info: </h3>
-<div id="video-info" style="text-align: left">
+<div id="video-info" class="left">
     <template json-if="kind != null">
         <p>Video Id: <span json-text="videoid"></span></p>
         <p>Channel Title: <span json-text="snippet.channelTitle"></span></p>
@@ -110,86 +62,40 @@
 <template hx-target="#video-info"
           hx-get="/api/video-info"
           hx-vals='js:{video_Id: document.getElementById("hidden_video_input").value}'
-          hx-trigger="click[isTrue], every 5m[isTrue]"
+          hx-trigger="click[isTrue], every 1m[isTrue]"
           hx-swap="json"></template>
 
 <template id="load_chart"
           hx-get="/chart-data"
           hx-target="#chart-data"
-          hx-trigger="click[isTrue], every 60s[isTrue]"
+          hx-trigger="click[isTrue], every 1m[isTrue]"
           hx-swap="innerHTML"
           hx-vals='js:{chartOptions: document.getElementById("hidden_input").value, video_Id: document.getElementById("hidden_video_input").value}'></template>
 
 <template id="chart-data"></template>
 <div id="chart" class="chart">
-    <canvas id="videoChart"></canvas>
+    <div id="chart1" class="chart1">
+        <canvas id="videoChart1"></canvas>
+    </div>
+    <div id="chart2" class="chart2">
+        <canvas id="videoChart2"></canvas>
+    </div>
+    <div id="chart3" class="chart3">
+        <canvas id="videoChart3"></canvas>
+    </div>
 </div>
 <p class="center">
     <button id="toggle_chart_button">Views</button>
-    <button id="toggle_width_button">Small</button>
 </p>
+<dialog id="myModal" class="modal">
+    <h2>Spring Boot Tutorial</h2>
+    <canvas id="modalChart"></canvas>
 
-<script>
-    document.querySelector("#toggle_chart_button").addEventListener("click", () => {
-        const hiddenInput = document.getElementById('hidden_input');
-        const newValue = hiddenInput.value === "total" ? "views" : "total";
-        hiddenInput.value = newValue;
-        htmx.trigger("#load_chart", "click");
-        document.getElementById('toggle_chart_button').textContent =
-            newValue === "total" ? "Views" : "Total";
-    });
-    const myData = document.getElementById("chart-data");
-    const chart = new Chart(document.querySelector("#videoChart"), {
-        type: "bar",
-        data: {
-            labels: [],
-            datasets: [{
-                label: "Video Statistics from: " + document.getElementById('hidden_video_input').value,
-                data: [],
-                backgroundColor: '#0000ff'
-            }]
-        },
-        options: {
-            plugins: {
-                title: {
-                    display: true,
-                    text: 'YouTube Statistics'
-                }
-            }
-        }
-    });
-    myData.addEventListener("htmx:afterSwap", (event) => {
-        if (event.detail.target.id !== "chart-data") return;
-        chart.data.labels = window.labels || [];
-        chart.data.datasets[0].data = window.values || [];
-        chart.options.plugins.title.text = 'YouTube Statistics ' + document.getElementById('hidden_input').value;
-        chart.update();
-    });
-    document.getElementById("video-info").addEventListener("htmx:afterSwap", (event) => {
-        if (event.detail.target.id !== "video-info") return;
-        document.getElementById("get_video_info_button").disabled = true;
-        document.getElementById('hidden_video_input').value = document.getElementById('video_Id').value;
-        isTrue = true;
-    });
-    document.querySelector("#toggle_mode_button").addEventListener("click", () => {
-        const element_body = document.body;
-        element_body.classList.toggle("dark-mode");
-        const element_div = document.querySelectorAll("div");
-        element_div.forEach(element => {element.classList.toggle("dark-mode_border");});
-    });
-    document.querySelector("#toggle_width_button").addEventListener("click", () => {
-        const element_body = document.getElementById('chart');
-        element_body.classList.toggle("chart_small");
-        document.getElementById('toggle_width_button').textContent =
-            document.getElementById('toggle_width_button').textContent === "Large" ? "Small" : "Large";
-    });
-    document.getElementById("chartColor").addEventListener("input", (event) => {
-        chart.data.datasets[0].backgroundColor = event.target.value;
-        chart.update();
-    });
-    document.getElementById("video_id_select").addEventListener("input", (event) => {
-        document.getElementById("video_Id").value = event.target.value;
-    });
-</script>
+    <form method="dialog">
+        <button>Close</button>
+    </form>
+</dialog>
+
+<script src="/js/custom.js"></script>
 </body>
 </html>

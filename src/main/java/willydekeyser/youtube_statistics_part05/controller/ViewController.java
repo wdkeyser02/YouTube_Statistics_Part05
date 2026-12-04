@@ -29,7 +29,9 @@ public class ViewController {
     @GetMapping("/chart-data")
     public String getChartData(Model model, @RequestParam(defaultValue = "total", required = false) String chartOptions, @RequestParam("video_Id") String videoId) {
         List<String> labels = new ArrayList<>();
-        List<String> values = new ArrayList<>();
+        List<String> valuesViewCount = new ArrayList<>();
+        List<String> valuesLikeCount = new ArrayList<>();
+        List<String> valuesCommentCount = new ArrayList<>();
         List<Statistics> statistics = loadVideoStatistics.loadVideoStatistics(videoId);
         if (!statistics.isEmpty()) {
             switch (chartOptions) {
@@ -37,8 +39,14 @@ public class ViewController {
                     labels = statistics.stream()
                             .map(stats -> stats.getDateTime().format(DateTimeFormatter.ofPattern("HH:mm")))
                             .toList();
-                    values = statistics.stream()
+                    valuesViewCount = statistics.stream()
                             .map(Statistics::getViewCount)
+                            .toList();
+                    valuesLikeCount = statistics.stream()
+                            .map(Statistics::getLikeCount)
+                            .toList();
+                    valuesCommentCount = statistics.stream()
+                            .map(Statistics::getCommentCount)
                             .toList();
                     break;
                 case "views":
@@ -46,9 +54,19 @@ public class ViewController {
                             .skip(1)
                             .map(stats -> stats.getDateTime().format(DateTimeFormatter.ofPattern("HH:mm")))
                             .toList();
-                    values = IntStream.range(1, statistics.size())
+                    valuesViewCount = IntStream.range(1, statistics.size())
                             .mapToLong(i -> Long.parseLong(statistics.get(i).getViewCount())
                                     - Long.parseLong(statistics.get(i - 1).getViewCount()))
+                            .mapToObj(String::valueOf)
+                            .toList();
+                    valuesLikeCount = IntStream.range(1, statistics.size())
+                            .mapToLong(i -> Long.parseLong(statistics.get(i).getLikeCount())
+                                    - Long.parseLong(statistics.get(i - 1).getLikeCount()))
+                            .mapToObj(String::valueOf)
+                            .toList();
+                    valuesCommentCount = IntStream.range(1, statistics.size())
+                            .mapToLong(i -> Long.parseLong(statistics.get(i).getCommentCount())
+                                    - Long.parseLong(statistics.get(i - 1).getCommentCount()))
                             .mapToObj(String::valueOf)
                             .toList();
                     break;
@@ -56,7 +74,9 @@ public class ViewController {
         }
 
         model.addAttribute("labels", labels);
-        model.addAttribute("values", values);
+        model.addAttribute("valuesViewCount", valuesViewCount);
+        model.addAttribute("valuesLikeCount", valuesLikeCount);
+        model.addAttribute("valuesCommentCount", valuesCommentCount);
         return "chart-data";
     }
 }

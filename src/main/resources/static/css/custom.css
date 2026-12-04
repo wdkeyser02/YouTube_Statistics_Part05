@@ -1,0 +1,58 @@
+body { font-family: Arial, sans-serif; background-color: #f4f6f9; color: black; margin: 30px; text-align: center;}
+label { display:inline-block; width: 150px; text-align:right;}
+input { width: 250px; }
+button { width: 150px; }
+form {margin: 10px;}
+#toggle_mode_button {
+    position: absolute;
+    right: 100px;
+    height: 30px;
+}
+p{
+    line-height: 1.0;
+    margin: 3px;
+}
+div {
+    display:inline-block;
+    width: 700px;
+    border: 5px solid black;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+}
+.chart {
+    border: 5px solid black;
+    border-radius: 10px;
+    display:inline-block;
+    width: 100%;
+    height: 420px;
+}
+.chart1, .chart2, .chart3 {
+    border: 5px solid black;
+    border-radius: 10px;
+    display:inline-block;
+    width: 32%;
+    height: 390px;
+    cursor: pointer;
+}
+.dark-mode_border {
+    border: 5px solid white;
+}
+.dark-mode {
+    background-color: black;
+    color: white;
+}
+.center {
+    text-align: center;
+}
+
+.left {
+    text-align: left;
+}
+
+.modal {
+    border-radius: 16px;
+    padding: 20px;
+    height: 85%;
+    width: 75%;
+}

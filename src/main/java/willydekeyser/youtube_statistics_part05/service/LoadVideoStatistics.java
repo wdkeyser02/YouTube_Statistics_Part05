@@ -1,5 +1,6 @@
 package willydekeyser.youtube_statistics_part05.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import willydekeyser.youtube_statistics_part05.model.Statistics;
@@ -7,10 +8,14 @@ import willydekeyser.youtube_statistics_part05.model.Video;
 import willydekeyser.youtube_statistics_part05.model.dto.YouTubeVideoApiResponse;
 import willydekeyser.youtube_statistics_part05.repository.YouTubeVideoRepository;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
 public class LoadVideoStatistics {
+
+    @Value("${youtube.chart.max.row}")
+    private Long youtube_chart_max_row; //
 
     private final YouTubeService youTubeService;
     private final YouTubeVideoRepository youTubeVideoRepository;
@@ -33,6 +38,11 @@ public class LoadVideoStatistics {
     public List<Statistics> loadVideoStatistics(String video_Id) {
         return youTubeVideoRepository.findByVideoid(video_Id)
                 .map(Video::getStatistics)
-                .orElse(List.of());
+                .orElse(List.of())
+                .stream()
+                .sorted(Comparator.comparing(Statistics::getDateTime).reversed())
+                .limit(youtube_chart_max_row)
+                .sorted(Comparator.comparing(Statistics::getDateTime))
+                .toList();
     }
 }
