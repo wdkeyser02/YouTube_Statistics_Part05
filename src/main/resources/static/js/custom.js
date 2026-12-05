@@ -58,6 +58,13 @@ document.querySelector("#toggle_chart_button").addEventListener("click", () => {
 document.getElementById("video-info").addEventListener("htmx:afterSwap", (event) => {
     if (event.detail.target.id !== "video-info") return;
     document.getElementById("get_video_info_button").disabled = true;
+    document.getElementById("video_Id").disabled = true;
+    const form = document.getElementById("video_id_select");
+    form.disabled = true;
+    const allElements = form.elements;
+    for (let i = 0; i < allElements.length; i++) {
+        allElements[i].disabled = true;
+    }
     document.getElementById('hidden_video_input').value = document.getElementById('video_Id').value;
     isTrue = true;
 });
@@ -82,7 +89,7 @@ document.getElementById("video_id_select").addEventListener("input", (event) => 
     document.getElementById("video_Id").value = event.target.value;
 });
 
-document.getElementById("chart1").addEventListener("click", (event) => {
+document.getElementById("chart1").addEventListener("click", () => {
     document.getElementById('myModal').showModal()
     chart.data.labels = window.labels || [];
     chart.data.datasets[0].data = window.valuesViewCount || [];
@@ -91,7 +98,7 @@ document.getElementById("chart1").addEventListener("click", (event) => {
     chart.update();
 });
 
-document.getElementById("chart2").addEventListener("click", (event) => {
+document.getElementById("chart2").addEventListener("click", () => {
     document.getElementById('myModal').showModal()
     chart.data.labels = window.labels || [];
     chart.data.datasets[0].data = window.valuesLikeCount || [];
@@ -100,7 +107,7 @@ document.getElementById("chart2").addEventListener("click", (event) => {
     chart.update();
 });
 
-document.getElementById("chart3").addEventListener("click", (event) => {
+document.getElementById("chart3").addEventListener("click", () => {
     document.getElementById('myModal').showModal()
     chart.data.labels = window.labels || [];
     chart.data.datasets[0].data = window.valuesCommentCount || [];
