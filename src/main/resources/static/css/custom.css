@@ -1,8 +1,28 @@
-body { font-family: Arial, sans-serif; background-color: #f4f6f9; color: black; margin: 30px; text-align: center;}
-label { display:inline-block; width: 150px; text-align:right;}
-input { width: 250px; }
-button { width: 150px; }
-form {margin: 10px;}
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: black;
+    text-align: center;
+}
+label {
+    display:inline-block;
+    width: 150px;
+    text-align:right;
+}
+input {
+    width: 250px;
+}
+button {
+    width: 150px;
+}
+form {
+    margin: 10px;
+}
 #toggle_mode_button {
     position: absolute;
     right: 100px;
@@ -24,7 +44,7 @@ div {
     border: 5px solid black;
     border-radius: 10px;
     display:inline-block;
-    width: 100%;
+    width: 95%;
     height: 420px;
 }
 .chart1, .chart2, .chart3 {
